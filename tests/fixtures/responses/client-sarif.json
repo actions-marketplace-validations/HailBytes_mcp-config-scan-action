@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [ { "tool": { "driver": { "name": "HailBytes MCP Security Scanner", "rules": [] } },
+    "results": [
+      { "ruleId": "HB-MCP-BROAD-FS-ROOT", "level": "error", "message": { "text": "x" }, "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "mcp.json" } } } ] },
+      { "ruleId": "HB-MCP-UNPINNED-PACKAGE", "level": "warning", "message": { "text": "y" }, "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "mcp.json" } } } ] }
+    ] } ]
+}

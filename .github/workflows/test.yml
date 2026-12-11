@@ -1,0 +1,67 @@
+name: Test
+
+on:
+  push:
+    paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline tests (no API calls)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint
+        run: shellcheck -x scripts/scan.sh tests/*.sh tests/bin/curl
+      - name: Run tests against canned responses
+        run: bash tests/run-tests.sh
+
+  live:
+    name: Live scan with uses ./
+    runs-on: ubuntu-latest
+    needs: offline
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for the RAPIDAPI_KEY secret
+        id: key
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+        run: |
+          if [ -n "$RAPIDAPI_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::RAPIDAPI_KEY secret is not set (forks and new repos); skipping the live test."
+          fi
+
+      - name: Scan the fixture config (fetch + filesystem)
+        id: scan
+        if: steps.key.outputs.present == 'true'
+        uses: ./
+        with:
+          rapidapi-key: ${{ secrets.RAPIDAPI_KEY }}
+          config: tests/fixtures/mcp.json
+          fail-on: medium
+          sarif-file: mcp.sarif
+          fail: false # the fixture is meant to fail the gate
+
+      - name: Check outputs
+        if: steps.key.outputs.present == 'true'
+        env:
+          PASSED: ${{ steps.scan.outputs.passed }}
+          SCORE: ${{ steps.scan.outputs.score }}
+          TRIFECTA: ${{ steps.scan.outputs.lethal-trifecta }}
+          SARIF: ${{ steps.scan.outputs.sarif-file }}
+        run: |
+          echo "passed=$PASSED score=$SCORE lethal-trifecta=$TRIFECTA sarif=$SARIF"
+          test "$PASSED" = false
+          test "$TRIFECTA" = true
+          test "$SCORE" -ge 0 && test "$SCORE" -le 100
+          test "$SARIF" = mcp.sarif
+          jq -e '.version == "2.1.0" and ([.runs[].results[].locations[].physicalLocation.artifactLocation.uri] | all(. == "tests/fixtures/mcp.json"))' mcp.sarif

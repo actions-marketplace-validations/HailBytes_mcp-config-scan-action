@@ -1,0 +1,26 @@
+{
+  "configType": "client",
+  "score": 62,
+  "summary": { "critical": 0, "high": 1, "medium": 3, "low": 0, "info": 0 },
+  "passed": false,
+  "findings": [
+    { "ruleId": "HB-MCP-UNPINNED-PACKAGE", "severity": "medium", "title": "Unpinned package", "description": "uvx mcp-server-fetch runs whatever version is latest.", "evidence": "args: mcp-server-fetch", "remediation": "Pin a version.", "docsUrl": "https://hailbytes.com/?src=rapidapi-mcp-scan", "server": "fetch" },
+    { "ruleId": "HB-MCP-BROAD-FS-ROOT", "severity": "high", "title": "Filesystem server rooted at a home directory", "description": "The agent can read SSH keys | browser profiles.", "evidence": "path: `/home/runner`", "remediation": "Root it at the project directory.", "docsUrl": "https://hailbytes.com/?src=rapidapi-mcp-scan", "server": "filesystem" },
+    { "ruleId": "HB-MCP-UNPINNED-PACKAGE", "severity": "medium", "title": "Unpinned package", "description": "npx runs whatever version is latest.", "remediation": "Pin a version.", "server": "filesystem" },
+    { "ruleId": "HB-MCP-LETHAL-TRIFECTA", "severity": "medium", "title": "Untrusted input, private data and an exfiltration path in one agent (lethal trifecta)", "description": "Spread across servers.", "evidence": "untrusted input: fetch | private data: filesystem | a way to send data out: fetch", "remediation": "Split the capabilities." }
+  ],
+  "toxicFlow": {
+    "untrustedInput": ["fetch"],
+    "privateData": ["filesystem"],
+    "exfiltration": ["fetch"],
+    "lethalTrifecta": true,
+    "perServer": { "fetch": ["untrustedInput", "exfiltration"], "filesystem": ["privateData"] }
+  },
+  "servers": [
+    { "name": "fetch", "score": 10, "passed": true, "findingCount": 1 },
+    { "name": "filesystem", "score": 45, "passed": false, "findingCount": 2 }
+  ],
+  "rulesRun": ["HB-MCP-BROAD-FS-ROOT"],
+  "scannedAt": "2026-12-11T20:54:15.495Z",
+  "durationMs": 3
+}

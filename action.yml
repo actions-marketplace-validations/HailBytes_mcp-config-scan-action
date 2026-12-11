@@ -1,0 +1,62 @@
+name: HailBytes MCP Config Security Scan
+description: Scan MCP configs (Claude Desktop, Cursor, VS Code, servers) for leaked secrets, prompt injection and the lethal trifecta.
+author: HailBytes
+
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  rapidapi-key:
+    description: Your RapidAPI key for the HailBytes MCP Server Security Scanner. Store it as a repository or organization secret and pass it with secrets.RAPIDAPI_KEY.
+    required: true
+  config:
+    description: Path to the config to scan. A client config (mcp.json, claude_desktop_config.json, .cursor/mcp.json, .vscode/mcp.json), an MCP server config, or a saved tools/list response. JSON or YAML.
+    required: true
+  fail-on:
+    description: Fail the gate when any finding is at or above this severity. One of info, low, medium, high, critical.
+    required: false
+    default: high
+  baseline-hash:
+    description: manifestHash from an approved earlier scan (sha256:...). If the tool list changed since then, the scan raises HB-MCP-MANIFEST-CHANGED (possible rug pull). Server configs and tools/list responses only.
+    required: false
+    default: ""
+  sarif-file:
+    description: If set, write a SARIF 2.1.0 report for GitHub code scanning to this path. This makes a second API request.
+    required: false
+    default: ""
+  fail:
+    description: Fail the step when the gate fails. Set to false to report only.
+    required: false
+    default: "true"
+
+outputs:
+  passed:
+    description: "true when no finding is at or above fail-on, false otherwise."
+    value: ${{ steps.scan.outputs.passed }}
+  score:
+    description: Risk score from 0 (clean) to 100 (worst).
+    value: ${{ steps.scan.outputs.score }}
+  lethal-trifecta:
+    description: "true when one agent can read untrusted input, reach private data and send data out (the lethal trifecta)."
+    value: ${{ steps.scan.outputs.lethal-trifecta }}
+  manifest-hash:
+    description: SHA-256 of the tool list (server configs and tools/list responses; empty for client configs). Store it and pass it back as baseline-hash.
+    value: ${{ steps.scan.outputs.manifest-hash }}
+  sarif-file:
+    description: Path of the SARIF report written (empty if sarif-file was not set).
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        RAPIDAPI_KEY: ${{ inputs.rapidapi-key }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_BASELINE_HASH: ${{ inputs.baseline-hash }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_FAIL: ${{ inputs.fail }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/scan.sh"

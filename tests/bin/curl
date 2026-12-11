@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# TEST DOUBLE for curl, used only by tests/run-tests.sh via PATH. It never touches
+# the network: it records the request and replies with a canned response from
+# $FAKE_CURL_DIR (response-N.json / code-N for call N, else response.json / code).
+set -euo pipefail
+dir=${FAKE_CURL_DIR:?FAKE_CURL_DIR must be set}
+n=$(($(cat "$dir/count" 2>/dev/null || echo 0) + 1))
+echo "$n" >"$dir/count"
+printf '%s\n' "$@" >"$dir/argv-$n"
+out="" body=""
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+  case "${args[i]}" in
+    --output) out=${args[i + 1]} ;;
+    --data-binary) body=${args[i + 1]#@} ;;
+    --header) h=${args[i + 1]}; if [[ $h == @* ]]; then cp "${h#@}" "$dir/headers-$n"; fi ;;
+  esac
+done
+if [ -n "$body" ]; then cp "$body" "$dir/body-$n"; fi
+resp="$dir/response-$n.json"
+[ -f "$resp" ] || resp="$dir/response.json"
+cp "$resp" "$out"
+if [ -f "$dir/code-$n" ]; then cat "$dir/code-$n"; elif [ -f "$dir/code" ]; then cat "$dir/code"; else printf 200; fi

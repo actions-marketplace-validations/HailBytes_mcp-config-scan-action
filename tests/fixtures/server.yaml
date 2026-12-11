@@ -1,0 +1,10 @@
+# An MCP server config in YAML; sent to the API as a string.
+serverUrl: https://mcp.example.com
+transport:
+  url: https://mcp.example.com
+  auth:
+    type: bearer
+tools:
+  - name: search_docs
+    description: Search the product documentation.
+    permissions: [network:read]

@@ -1,0 +1,7 @@
+{
+  "configType": "server", "score": 30, "passed": false,
+  "summary": { "critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0 },
+  "findings": [ { "ruleId": "MISSING_TLS", "severity": "high", "title": "Missing TLS" } ],
+  "manifestHash": null, "toolCount": 0,
+  "toxicFlow": { "untrustedInput": [], "privateData": [], "exfiltration": [], "lethalTrifecta": false }
+}

@@ -1,0 +1,13 @@
+{
+  "configType": "server",
+  "score": 0,
+  "summary": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 },
+  "passed": true,
+  "findings": [],
+  "manifestHash": "sha256:bc0cada8a255b3f4b46cfaf828a1c9fbfd5373df2cf80dd631db333db5325e60",
+  "toolCount": 1,
+  "toxicFlow": { "untrustedInput": [], "privateData": [], "exfiltration": [], "lethalTrifecta": false },
+  "rulesRun": [],
+  "scannedAt": "2026-12-11T20:54:15.495Z",
+  "durationMs": 2
+}
